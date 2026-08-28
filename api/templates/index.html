@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BloomHired</title>
+    <link href="https://fonts.googleapis.com/css2?family=Just+Another+Handhttps://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swapfamily=DM+Sans:wght@300;400;500https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swapdisplay=swap" rel="stylesheet">
+    <style>
+        :root {
+            --dark:    #2C2830;
+            --mid:     #4B4B51;
+            --card:    #C0C6C6;
+            --blush:   #F2C6C6;
+            --cream:   #F5BF7C;
+            --bg:      #1e1c21;
+            --surface: #272429;
+            --border:  rgba(192,198,198,0.12);
+            --text:    #f0eeec;
+            --muted:   #9b9aa0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Background square grid */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(192,198,198,0.07) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(192,198,198,0.07) 1px, transparent 1px);
+            background-size: 48px 48px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Glow orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(90px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.18;
+        }
+        .orb-1 { width: 500px; height: 500px; background: var(--blush); top: -120px; right: -100px; }
+        .orb-2 { width: 400px; height: 400px; background: var(--cream); bottom: -100px; left: -80px; }
+
+        .wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 32px;
+        }
+
+        /* NAV */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 28px 0 24px;
+            margin-bottom: 64px;
+        }
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 20px;
+            font-style: italic;
+            letter-spacing: -0.3px;
+            color: var(--text);
+        }
+        .logo span {
+            font-family: 'League Spartan', sans-serif;
+            font-style: normal;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--blush);
+        }
+        .logo span { color: var(--blush); }
+        .nav-badge {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--muted);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 5px 14px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        /* HERO */
+        .hero {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 64px;
+            align-items: start;
+            margin-bottom: 72px;
+        }
+        .hero-left h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(56px, 7vw, 96px);
+            font-weight: 800;
+            line-height: 0.95;
+            letter-spacing: -3px;
+            margin-bottom: 24px;
+        }
+        .hero-left h1 em {
+            font-style: italic;
+            color: transparent;
+            -webkit-text-stroke: 1px var(--blush);
+        }
+        .hero-left p {
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.7;
+            max-width: 380px;
+            margin-bottom: 32px;
+        }
+        .stat-row {
+            display: flex;
+            gap: 32px;
+        }
+        .stat-val {
+            font-family: 'League Spartan', sans-serif;
+            font-size: 36px;
+            font-weight: 900;
+            background: linear-gradient(120deg, var(--cream) 0%, var(--blush) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+            text-transform: uppercase;
+        }
+        .stat-label {
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-top: 2px;
+        }
+
+        /* RESULT CARD (hero right) */
+        .result-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: all 0.4s ease;
+        }
+        .result-card.hidden { opacity: 0.4; }
+        .result-placeholder {
+            text-align: center;
+            color: var(--muted);
+        }
+        .result-placeholder .icon {
+            font-size: 36px;
+            margin-bottom: 12px;
+            opacity: 0.4;
+        }
+        .result-placeholder p { font-size: 14px; }
+        .result-content { display: none; }
+        .result-content.show { display: block; }
+        .result-status {
+            font-family: 'League Spartan', sans-serif;
+            font-size: 44px;
+            font-weight: 900;
+            letter-spacing: -1.5px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        .result-status.placed { color: var(--cream); }
+        .result-status.not-placed { color: var(--blush); }
+        .result-prob {
+            font-size: 14px;
+            color: var(--muted);
+            margin-bottom: 24px;
+        }
+        .prob-bar {
+            height: 4px;
+            background: var(--border);
+            border-radius: 4px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+        .prob-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            background: var(--cream);
+            transition: width 0.8s cubic-bezier(0.16,1,0.3,1);
+        }
+        .result-meta {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .meta-chip {
+            font-size: 11px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .tips-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+        .tip {
+            font-size: 13px;
+            color: var(--card);
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            line-height: 1.5;
+        }
+        .tip:last-child { border-bottom: none; }
+        .tip::before { content: '— '; color: var(--blush); }
+
+        /* FORM */
+        .form-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 48px;
+            margin-bottom: 48px;
+        }
+        .form-header {
+            display: flex;
+            align-items: baseline;
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+        .form-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 800;
+            font-style: italic;
+            letter-spacing: -0.3px;
+        }
+        .form-header span {
+            font-size: 12px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+        .field { display: flex; flex-direction: column; gap: 8px; }
+        .field label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--muted);
+            font-weight: 500;
+        }
+        .field input, .field select {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            padding: 12px 16px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+        .field select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239b9aa0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+            cursor: pointer;
+        }
+        .field input:focus, .field select:focus {
+            border-color: var(--blush);
+            box-shadow: 0 0 0 3px rgba(242,198,198,0.08);
+        }
+        .field input::placeholder { color: var(--mid); }
+        .field select option { background: var(--bg); }
+
+        .section-divider {
+            font-family: 'League Spartan', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--muted);
+            padding: 4px 0 16px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+            grid-column: 1 / -1;
+        }
+
+        .submit-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .btn-predict {
+            background: var(--blush);
+            color: var(--dark);
+            border: none;
+            border-radius: 12px;
+            font-family: 'League Spartan', sans-serif;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            padding: 14px 36px;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+        }
+        .btn-predict:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(242,198,198,0.25);
+        }
+        .btn-predict:active { transform: translateY(0); }
+        .btn-predict:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .btn-reset {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            border-radius: 12px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            padding: 14px 24px;
+            cursor: pointer;
+            transition: border-color 0.2s, color 0.2s;
+        }
+        .btn-reset:hover { border-color: var(--card); color: var(--text); }
+        .error-msg {
+            font-size: 13px;
+            color: var(--blush);
+            display: none;
+        }
+
+        /* LOADING */
+        .spinner {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(44,40,48,0.3);
+            border-top-color: var(--dark);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* FOOTER */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 32px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        footer p { font-size: 12px; color: var(--muted); }
+        footer a { color: var(--card); text-decoration: none; font-size: 12px; }
+        footer a:hover { color: var(--blush); }
+
+        /* ANIMATIONS */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .hero       { animation: fadeUp 0.6s ease both; }
+        .form-section { animation: fadeUp 0.6s 0.15s ease both; }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .hero { grid-template-columns: 1fr; gap: 32px; }
+            .form-grid { grid-template-columns: 1fr 1fr; }
+            .form-section { padding: 28px 24px; }
+            .stat-row { gap: 24px; }
+        }
+        @media (max-width: 520px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="wrapper">
+        <nav>
+            <div class="logo">Bloom<span>Hired</span></div>
+            <div class="nav-badge">ML Model — Gradient Boosting</div>
+        </nav>
+
+        <div class="hero">
+            <div class="hero-left">
+                <h1>Predict Your<br><em>Placement</em><br>Outcome</h1>
+                <p>Enter your academic profile and get an instant ML-powered prediction on your campus placement likelihood.</p>
+                <div class="stat-row">
+                    <div class="stat">
+                        <div class="stat-val">88.9%</div>
+                        <div class="stat-label">F1 Score</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-val">215</div>
+                        <div class="stat-label">Training Records</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-val">83.7%</div>
+                        <div class="stat-label">Accuracy</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card" id="resultCard">
+                <div class="result-placeholder" id="placeholder">
+                    <div class="icon">◎</div>
+                    <p>Fill in your details and<br>submit to see your prediction</p>
+                </div>
+                <div class="result-content" id="resultContent">
+                    <div class="result-status" id="resultStatus"></div>
+                    <div class="result-prob" id="resultProb"></div>
+                    <div class="prob-bar"><div class="prob-bar-fill" id="probBar" style="width:0%"></div></div>
+                    <div class="result-meta">
+                        <div class="meta-chip" id="confidenceChip"></div>
+                        <div class="meta-chip" id="modelChip"></div>
+                    </div>
+                    <div class="tips-title">Recommendations</div>
+                    <div id="tipsList"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="form-header">
+                <h2>Academic Profile</h2>
+                <span>All fields required</span>
+            </div>
+
+            <form id="predForm">
+                <div class="form-grid">
+                    <div class="section-divider">Personal</div>
+
+                    <div class="field">
+                        <label>Gender</label>
+                        <select name="gender" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="M">Male</option>
+                            <option value="F">Female</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Work Experience</label>
+                        <select name="work_experience" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Specialisation</label>
+                        <select name="specialisation" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="Mkt&Fin">Marketing & Finance</option>
+                            <option value="Mkt&HR">Marketing & HR</option>
+                        </select>
+                    </div>
+
+                    <div class="section-divider">Secondary Education</div>
+
+                    <div class="field">
+                        <label>SSC Percentage (%)</label>
+                        <input type="number" name="ssc_percentage" min="0" max="100" step="0.01" placeholder="e.g. 67.0" required>
+                    </div>
+                    <div class="field">
+                        <label>SSC Board</label>
+                        <select name="ssc_board" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="Central">Central</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>HSC Percentage (%)</label>
+                        <input type="number" name="hsc_percentage" min="0" max="100" step="0.01" placeholder="e.g. 72.5" required>
+                    </div>
+                    <div class="field">
+                        <label>HSC Board</label>
+                        <select name="hsc_board" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="Central">Central</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>HSC Subject</label>
+                        <select name="hsc_subject" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="Science">Science</option>
+                            <option value="Commerce">Commerce</option>
+                            <option value="Arts">Arts</option>
+                        </select>
+                    </div>
+
+                    <div class="section-divider">Higher Education</div>
+
+                    <div class="field">
+                        <label>Degree Percentage (%)</label>
+                        <input type="number" name="degree_percentage" min="0" max="100" step="0.01" placeholder="e.g. 68.0" required>
+                    </div>
+                    <div class="field">
+                        <label>Undergrad Degree</label>
+                        <select name="undergrad_degree" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="Sci&Tech">Science & Technology</option>
+                            <option value="Comm&Mgmt">Commerce & Management</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Employability Test (%)</label>
+                        <input type="number" name="emp_test_percentage" min="0" max="100" step="0.01" placeholder="e.g. 72.0" required>
+                    </div>
+                    <div class="field">
+                        <label>MBA Percentage (%)</label>
+                        <input type="number" name="mba_percent" min="0" max="100" step="0.01" placeholder="e.g. 62.0" required>
+                    </div>
+                </div>
+
+                <div class="submit-row">
+                    <button type="submit" class="btn-predict" id="submitBtn">
+                        <span id="btnText">Run Prediction</span>
+                        <div class="spinner" id="spinner"></div>
+                    </button>
+                    <button type="reset" class="btn-reset" onclick="resetResult()">Reset</button>
+                    <span class="error-msg" id="errorMsg"></span>
+                </div>
+            </form>
+        </div>
+
+        <footer>
+            <p>Campus Placement Predictor — Gradient Boosting Model</p>
+            <a href="/docs">API Docs</a>
+        </footer>
+    </div>
+
+    <script>
+        document.getElementById('predForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn    = document.getElementById('submitBtn');
+            const txt    = document.getElementById('btnText');
+            const spin   = document.getElementById('spinner');
+            const errMsg = document.getElementById('errorMsg');
+
+            btn.disabled = true;
+            txt.style.display = 'none';
+            spin.style.display = 'block';
+            errMsg.style.display = 'none';
+
+            const fd = new FormData(e.target);
+            const payload = {
+                gender:              fd.get('gender'),
+                ssc_percentage:      parseFloat(fd.get('ssc_percentage')),
+                ssc_board:           fd.get('ssc_board'),
+                hsc_percentage:      parseFloat(fd.get('hsc_percentage')),
+                hsc_board:           fd.get('hsc_board'),
+                hsc_subject:         fd.get('hsc_subject'),
+                degree_percentage:   parseFloat(fd.get('degree_percentage')),
+                undergrad_degree:    fd.get('undergrad_degree'),
+                work_experience:     fd.get('work_experience'),
+                emp_test_percentage: parseFloat(fd.get('emp_test_percentage')),
+                specialisation:      fd.get('specialisation'),
+                mba_percent:         parseFloat(fd.get('mba_percent')),
+            };
+
+            try {
+                const res  = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!res.ok) throw new Error(`Server error: ${res.status}`);
+                const data = await res.json();
+                showResult(data);
+            } catch (err) {
+                errMsg.textContent = err.message || 'Something went wrong. Try again.';
+                errMsg.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                txt.style.display = 'inline';
+                spin.style.display = 'none';
+            }
+        });
+
+        function showResult(data) {
+            document.getElementById('placeholder').style.display = 'none';
+            const content = document.getElementById('resultContent');
+            content.classList.add('show');
+
+            const status = document.getElementById('resultStatus');
+            status.textContent = data.placement_status;
+            status.className = 'result-status ' + (data.placement_status === 'Placed' ? 'placed' : 'not-placed');
+
+            const pct = Math.round(data.placement_probability * 100);
+            document.getElementById('resultProb').textContent = `${pct}% placement probability`;
+            setTimeout(() => {
+                document.getElementById('probBar').style.width = pct + '%';
+            }, 100);
+
+            document.getElementById('confidenceChip').textContent = data.confidence + ' Confidence';
+            document.getElementById('modelChip').textContent = data.model_used;
+
+            const tipsList = document.getElementById('tipsList');
+            tipsList.innerHTML = data.tips.map(t => `<div class="tip">${t}</div>`).join('');
+        }
+
+        function resetResult() {
+            document.getElementById('placeholder').style.display = 'block';
+            const content = document.getElementById('resultContent');
+            content.classList.remove('show');
+            document.getElementById('probBar').style.width = '0%';
+            document.getElementById('errorMsg').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
