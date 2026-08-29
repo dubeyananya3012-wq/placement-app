@@ -1,4 +1,4 @@
 model,Accuracy,Precision,Recall,F1,AUC
-RandomForest,0.8837,0.8788,0.9667,0.9206,0.9346
-GradientBoosting,0.8372,0.8485,0.9333,0.8889,0.9436
-LogisticRegression,0.8372,0.9259,0.8333,0.8772,0.9372
+RandomForest,0.8605,0.8529,0.9667,0.9062,0.9308
+LogisticRegression,0.8605,0.9286,0.8667,0.8966,0.9333
+GradientBoosting,0.814,0.8235,0.9333,0.875,0.9385
